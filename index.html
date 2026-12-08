@@ -29,6 +29,7 @@
 </head>
 <body>
   <canvas id="fx"></canvas>
+  
   <div id="login">
     <h1 style="font-size:32px;font-weight:900;">ArmieTalk</h1>
     <div id="err" style="font-size:12px;color:#ef4444;min-height:16px;"></div>
@@ -61,7 +62,6 @@
 
     <div id="v-profile" class="view"><div class="list">
       <div class="row"><strong id="pn">Ник</strong><span style="color:var(--mut);font-size:12px;">В сети</span></div>
-
 <input id="ti" placeholder="Название трека">
       <input id="ui" placeholder="Ссылка на MP3">
       <button class="btn" onclick="saveP()">Сохранить</button>
@@ -85,11 +85,9 @@
   <audio id="au" loop></audio>
 
 <script>
-  // ТВОИ КЛЮЧИ APPWRITE
   const EP = 'https://fra.cloud.appwrite.io/v1';
   const PID = '6ae58a2400294d0bad1f'; 
   const DB = '6ae594b800189d971664';
-  // ВНИМАНИЕ: В коде ниже я использую 'users' и 'Messages'. Если у тебя в Appwrite они называются иначе (например, 'messages'), поменяй здесь!
   const H = { 'X-Appwrite-Project': PID, 'Content-Type': 'application/json' };
 
   let me = { nk:'', tr:'Цирковая тайна', url:'https://soundhelix.com' };
@@ -121,7 +119,6 @@
     if (!n || !p) { err.textContent = 'Введи ник и пароль!'; return; }
     err.textContent = 'Вход...';
     try {
-      // Используем таблицу 'users'
       const j = await api('users/rows');
       if (j.message) { err.textContent = 'Ошибка: ' + j.message; return; }
       const u = (j.rows || j.documents || new Array()).find(x => x.name === n);
@@ -132,10 +129,10 @@
       }
       me.nk = n; err.textContent = '';
       document.getElementById('login').style.display = 'none';
-document.getElementById('app').style.display = 'flex';
+      document.getElementById('app').style.display = 'flex';
       document.getElementById('pn').textContent = n;
-      document.getElementById('ti').value = me.tr; document.getElementById('ui').value = me.url;
-      load(); setInterval(load, 2500);
+      document.getElementById('ti').value = me.tr; document.getElementById('ui').value = me.
+load(); setInterval(load, 2500);
     } catch(e) { err.textContent = 'Ошибка сети: ' + e.message; }
   }
 
@@ -155,7 +152,6 @@ document.getElementById('app').style.display = 'flex';
   }
 
   async function users() {
-    // Используем таблицу 'users'
     const j = await api('users/rows'), b = document.getElementById('ul');
     b.innerHTML = '<div class="row" onclick="openChat(\'global\',\'Общий чат\')"><strong>Общий чат</strong><span>Открыть</span></div>';
     (j.rows || j.documents || new Array()).forEach(u => {
@@ -165,7 +161,6 @@ document.getElementById('app').style.display = 'flex';
 
   async function load() {
     try {
-      // Используем таблицу 'Messages'
       const j = await api('Messages/rows');
       if (j.message) { document.getElementById('st').textContent = 'Ошибка: ' + j.message; return; }
       const docs = (j.rows || j.documents || new Array()).filter(d => d.chatId === chat), l = document.getElementById('cl');
@@ -181,7 +176,6 @@ document.getElementById('app').style.display = 'flex';
   async function send() {
     const i = document.getElementById('mi'), t = i.value.trim();
     if (!t) return; i.value = ''; achs.add('Голос канала');
-    // Используем таблицу 'Messages'
     const j = await api('Messages/rows', 'POST', { rowId:'unique()', data:{ chatId:chat, senderId:me.nk, text:t, imageUrl:'' } });
     if (j.message) document.getElementById('st').textContent = 'Ошибка отправки: ' + j.message;
     load();
@@ -203,8 +197,11 @@ document.getElementById('app').style.display = 'flex';
       const s = prompt('Ник для PRO:'); if (s) pros.add(s.trim());
       const b = prompt('Объявление:'), box = document.getElementById('bn');
       if (b) { box.textContent = 'Объявление: ' + b; box.style.display = 'flex'; } else box.style.display = 'none';
+      alert('Права креатора выданы!');
+    } else {
+      alert('Неверный пароль');
     }
   }
 </script>
 </body>
-  </html>
+</html>
