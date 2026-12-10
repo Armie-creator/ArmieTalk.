@@ -8,17 +8,47 @@
   :root { --bg:#080a0d; --card:rgba(18,22,28,.9); --fg:#fff; --brd:#2a3441; --mut:#8b9bb0; --ice:#bae6fd; }
   body.light { --bg:#eef4f8; --card:rgba(255,255,255,.9); --fg:#0a0a0a; --brd:#cbd5e1; --mut:#555; --ice:#0284c7; }
   * { box-sizing:border-box; margin:0; padding:0; font-family:sans-serif; }
-  body { background:var(--bg); color:var(--fg); height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+  
+  /* Увеличили отступ снизу, чтобы контент не перекрывался панелью */
+  body { background:var(--bg); color:var(--fg); height:100vh; display:flex; flex-direction:column; overflow:hidden; padding-bottom: 80px; }
   canvas { position:fixed; inset:0; pointer-events:none; z-index:0; }
   button { cursor:pointer; border:none; background:none; color:inherit; font:inherit; }
   input { background:var(--card); color:var(--fg); border:1px solid var(--brd); padding:12px; border-radius:10px; font-size:16px; width:100%; outline:none; margin-bottom: 10px; }
   #login { margin:auto; width:300px; display:flex; flex-direction:column; gap:10px; text-align:center; z-index:2; }
   .btn { background:var(--fg); color:var(--bg); font-weight:800; padding:14px; border-radius:10px; width:100%; }
   .out { border:1px solid var(--brd); padding:8px 12px; border-radius:10px; font-size:12px; background:var(--card); }
-  header, .bar, nav { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:var(--card); border-bottom:1px solid var(--brd); z-index:2; }
-  nav { border-top:1px solid var(--brd); border-bottom:none; }
-  nav button { flex:1; padding:10px 4px; font-size:12px; font-weight:700; color:var(--mut); }
-  nav button.act { color:var(--fg); }
+  header, .bar { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:var(--card); border-bottom:1px solid var(--brd); z-index:2; }
+  
+  /* СТИЛЬ НИЖНЕЙ ПАНЕЛИ (БЕЗ ЭМОДЗИ, БОЛЬШИЕ КНОПКИ) */
+  nav { 
+    display:flex; 
+    justify-content:space-between; 
+    align-items:center; 
+    background:var(--card); 
+    border-top:1px solid var(--brd); 
+    position: fixed; 
+    bottom: 0; 
+    left: 0; 
+    width: 100%; 
+    z-index: 10; 
+    padding: 5px 0;
+    padding-bottom: env(safe-area-inset-bottom); /* Для телефонов с вырезом */
+  }
+  nav button { 
+    flex:1; 
+    padding: 16px 4px; /* Высокие кнопки */
+    font-size: 15px; /* Крупный шрифт */
+    font-weight: 700; 
+    color: var(--mut); 
+    transition: 0.2s;
+    border-radius: 10px;
+    margin: 0 4px; /* Небольшой отступ между кнопками */
+  }
+  nav button.act { 
+    color: var(--fg); 
+    background: rgba(255,255,255,0.08); /* Подсветка активной */
+  }
+
   .view { flex:1; display:none; flex-direction:column; overflow:hidden; z-index:1; }
   .view.act { display:flex; }
   .list { flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:8px; }
@@ -45,9 +75,11 @@
       <button class="out" id="bg" style="display:none;" onclick="openChat('global','Общий чат')">Общий чат</button>
     </header>
     <div id="bn" class="bar" style="display:none;font-size:13px;font-weight:700;"></div>
+    
     <div class="bar" style="font-size:13px;">
-      <span id="tn">Трек: Цирковая тайна</span>
-      <button class="out" id="pb" onclick="music()">Слушать</button>
+      <span id="tn">Трек: Цирковая тайна</
+
+<button class="out" id="pb" onclick="music()">Слушать</button>
     </div>
 
     <div id="v-chat" class="view act">
@@ -58,11 +90,17 @@
       </div>
     </div>
 
-    <div id="v-contacts" class="view"><div id="ul" class="list"></div></div>
+    <div id="v-contacts" class="view">
+      <div style="padding: 14px;">
+        <input id="search-input" placeholder="Поиск по нику..." oninput="searchUsers()">
+        <button class="btn" onclick="createGroup()" style="margin-top: 5px; background: var(--ice); color: black;">Создать группу</button>
+      </div>
+      <div id="ul" class="list"></div>
+    </div>
 
     <div id="v-profile" class="view"><div class="list">
       <div class="row"><strong id="pn">Ник</strong><span style="color:var(--mut);font-size:12px;">В сети</span></div>
-<input id="ti" placeholder="Название трека">
+      <input id="ti" placeholder="Название трека">
       <input id="ui" placeholder="Ссылка на MP3">
       <button class="btn" onclick="saveP()">Сохранить</button>
       <div class="row" style="flex-direction:column;align-items:flex-start;"><strong>Достижения</strong><div id="al" style="font-size:12px;color:var(--mut);"></div></div>
@@ -115,7 +153,8 @@
   const api = (p, m='GET', b) => fetch(EP + '/tablesdb/' + DB + '/tables/' + p, { method:m, headers:H, body:b?JSON.stringify(b):undefined }).then(r => r.json());
 
   async function go() {
-    const n = document.getElementById('nk').value.trim(), p = document.getElementById('pw').value.trim(), err = document.getElementById('err');
+
+const n = document.getElementById('nk').value.trim(), p = document.getElementById('pw').value.trim(), err = document.getElementById('err');
     if (!n || !p) { err.textContent = 'Введи ник и пароль!'; return; }
     err.textContent = 'Вход...';
     try {
@@ -131,8 +170,8 @@
       document.getElementById('login').style.display = 'none';
       document.getElementById('app').style.display = 'flex';
       document.getElementById('pn').textContent = n;
-      document.getElementById('ti').value = me.tr; document.getElementById('ui').value = me.
-load(); setInterval(load, 2500);
+      document.getElementById('ti').value = me.tr; document.getElementById('ui').value = me.url;
+      load(); setInterval(load, 2500);
     } catch(e) { err.textContent = 'Ошибка сети: ' + e.message; }
   }
 
@@ -141,7 +180,7 @@ load(); setInterval(load, 2500);
       document.getElementById('v-'+k).classList.toggle('act', k===t);
       document.getElementById('t-'+k).classList.toggle('act', k===t);
     });
-    if (t==='contacts') users();
+    if (t==='contacts') searchUsers();
     if (t==='profile') document.getElementById('al').innerHTML = Array.from(achs).join('<br>');
   }
 
@@ -151,12 +190,27 @@ load(); setInterval(load, 2500);
     tab('chat'); load();
   }
 
-  async function users() {
+  async function searchUsers() {
+    const query = document.getElementById('search-input').value.trim().toLowerCase();
     const j = await api('users/rows'), b = document.getElementById('ul');
     b.innerHTML = '<div class="row" onclick="openChat(\'global\',\'Общий чат\')"><strong>Общий чат</strong><span>Открыть</span></div>';
     (j.rows || j.documents || new Array()).forEach(u => {
-      if (u.name && u.name !== me.nk) b.innerHTML += '<div class="row" onclick="openChat(\'' + new Array(me.nk,u.name).sort().join('_') + '\',\'' + u.name + '\')"><strong>' + u.name + '</strong><span>Написать</span></div>';
+      if (u.name && u.name !== me.nk && u.name.toLowerCase().includes(query)) {
+        b.innerHTML += `
+          <div class="row">
+            <strong>${u.name}</strong>
+            <button class="out" onclick="openChat('${[me.nk, u.name].sort().join('_')}', '${u.name}')">Написать</button>
+          </div>`;
+      }
     });
+  }
+
+  async function createGroup() {
+    const name = prompt("Введите название группы (например, 'Креаторы'):");
+    if (!name) return;
+    const gid = 'group_' + Date.now(); 
+    alert(`Группа "${name}" создана! Вы можете писать в неё.`);
+    openChat(gid, name);
   }
 
   async function load() {
@@ -177,7 +231,8 @@ load(); setInterval(load, 2500);
     const i = document.getElementById('mi'), t = i.value.trim();
     if (!t) return; i.value = ''; achs.add('Голос канала');
     const j = await api('Messages/rows', 'POST', { rowId:'unique()', data:{ chatId:chat, senderId:me.nk, text:t, imageUrl:'' } });
-    if (j.message) document.getElementById('st').textContent = 'Ошибка отправки: ' + j.message;
+
+if (j.message) document.getElementById('st').textContent = 'Ошибка отправки: ' + j.message;
     load();
   }
 
