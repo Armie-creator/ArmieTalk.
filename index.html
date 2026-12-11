@@ -19,9 +19,16 @@
   .out { border:1px solid var(--brd); padding:8px 12px; border-radius:10px; font-size:12px; background:var(--card); }
   
   header { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:var(--card); border-bottom:1px solid var(--brd); z-index:2; }
-  nav { display:flex; justify-content:space-between; align-items:center; background:var(--card); border-top:1px solid var(--brd); position: fixed; bottom: 0; left: 0; width: 100%; z-index: 10; padding: 5px 0; padding-bottom: env(safe-area-inset-bottom); }
-  nav button { flex:1; padding: 16px 4px; font-size: 15px; font-weight: 700; color: var(--mut); transition: 0.2s; border-radius: 10px; margin: 0 4px; }
-  nav button.act { color: var(--fg); background: rgba(255,255,255,0.08); }
+  .menu-btn { font-size:24px; padding-right: 15px; cursor: pointer; }
+
+  /* Боковое меню */
+  #sidebar { position: fixed; top: 0; left: -280px; width: 280px; height: 100vh; background: var(--card); border-right: 1px solid var(--brd); z-index: 200; transition: left 0.3s ease; padding: 20px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto;}
+  #sidebar.open { left: 0; }
+  #sidebar button { text-align: left; font-size: 18px; padding: 15px 10px; border-bottom: 1px solid var(--brd); color: var(--fg); font-weight: bold; display: flex; align-items: center; gap: 10px;}
+  
+  /* Затемнение */
+  #overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 150; display: none; }
+  #overlay.open { display: block; }
 
   .view { flex:1; display:none; flex-direction:column; overflow:hidden; z-index:1; }
   .view.act { display:flex; }
@@ -38,23 +45,7 @@
   .contact-status { font-size:12px; color:var(--mut); }
   .setting-item { padding:14px; border-bottom:1px solid var(--brd); display:flex; justify-content:space-between; align-items:center; cursor:pointer;}
 
-  .fab {
-    position: fixed;
-    bottom: 90px;
-    right: 20px;
-    width: 60px;
-    height: 60px;
-    background-color: var(--fg);
-    color: var(--bg);
-    border-radius: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 32px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-    z-index: 100;
-    transition: transform 0.2s;
-  }
+  .fab { position: fixed; bottom: 20px; right: 20px; width: 60px; height: 60px; background-color: var(--fg); color: var(--bg); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 32px; box-shadow: 0 4px 10px rgba(0,0,0,0.5); z-index: 100; transition: transform 0.2s; }
   .fab:active { transform: scale(0.95); }
 </style>
 </head>
@@ -65,15 +56,36 @@
     <h1 style="font-size:32px;font-weight:900;">ArmieTalk</h1>
     <div id="err" style="font-size:12px;color:#ef4444;min-height:16px;"></div>
     <input id="nk" placeholder="Никнейм">
-    <input id="pw" type="password" placeholder="Пароль" style="margin-top:10px;">
-    <button class="btn" style="margin-top:10px;" onclick="go()">Войти</button>
 
-<button class="out" style="margin-top:10px;" onclick="document.body.classList.toggle('light')">Сменить тему</button>
+<input id="pw" type="password" placeholder="Пароль" style="margin-top:10px;">
+    <button class="btn" style="margin-top:10px;" onclick="go()">Войти</button>
+    <button class="out" style="margin-top:10px;" onclick="document.body.classList.toggle('light')">Сменить тему</button>
   </div>
 
   <div id="app" style="display:none;height:100vh;flex-direction:column;z-index:1;">
+    
+    <div id="overlay" onclick="toggleMenu()"></div>
+    
+    <!-- БОКОВОЕ МЕНЮ -->
+    <div id="sidebar">
+      <div style="font-size:24px; font-weight:900; margin-bottom: 20px;">ArmieTalk</div>
+      <button onclick="tab('contacts'); toggleMenu()">Контакты</button>
+      <button onclick="tab('chat'); toggleMenu()">Чаты</button>
+      <button onclick="tab('settings'); toggleMenu()">Настройки</button>
+      
+      <div style="height: 1px; background: var(--brd); margin: 10px 0;"></div>
+      
+      <!-- НОВЫЕ КНОПКИ С ОШИБКОЙ -->
+      <button onclick="showSoon()">Подписка</button>
+      <button onclick="showSoon()">Глюки</button>
+      <button onclick="showSoon()">Лор</button>
+    </div>
+
     <header>
-      <div><strong id="ht">Контакты</strong><div id="st" style="font-size:11px;color:#22c55e;">● Подключено</div></div>
+      <div style="display:flex; align-items:center;">
+        <div class="menu-btn" onclick="toggleMenu()">☰</div>
+        <div><strong id="ht">Контакты</strong><div id="st" style="font-size:11px;color:#22c55e;">● Подключено</div></div>
+      </div>
       <button class="out" id="bg" style="display:none;" onclick="tab('contacts')">Назад</button>
     </header>
     
@@ -88,8 +100,7 @@
     <!-- ЭКРАН ЧАТА (ПАНЕЛЬ ВВОДА ПОДНЯТА) -->
     <div id="v-chat" class="view">
       <div id="cl" class="list"></div>
-      <!-- margin-bottom: 75px; поднимает ввод над кнопками навигации -->
-      <div style="padding:10px; background:var(--card); border-top:1px solid var(--brd); display:flex; gap:8px; margin-bottom: 75px; z-index: 5; position: relative;">
+      <div style="padding:10px; background:var(--card); border-top:1px solid var(--brd); display:flex; gap:8px; padding-bottom: env(safe-area-inset-bottom); margin-bottom: 0;">
         <input id="mi" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')send()" style="margin:0;">
         <button class="btn" style="width:auto; padding:0 20px;" onclick="send()">></button>
       </div>
@@ -118,16 +129,12 @@
 
         <div style="padding:20px; text-align:center;">
           <button class="out" style="width:100%; border-color:#ef4444; color:#ef4444;" onclick="logout()">Выйти</button>
-          <button class="out" style="opacity:0.2; margin-top:20px; font-size:10px; border:none;" onclick="adm()">Разработчик</button>
+
+<button class="out" style="opacity:0.2; margin-top:20px; font-size:10px; border:none;" onclick="adm()">Разработчик</button>
         </div>
       </div>
     </div>
 
-    <nav>
-      <button id="t-contacts" class="act" onclick="tab('contacts')">Контакты</button>
-      <button id="t-chat" onclick="tab('chat')">Чаты</button>
-      <button id="t-settings" onclick="tab('settings')">Настройки</button>
-    </nav>
   </div>
   <audio id="au" loop></audio>
 
@@ -143,8 +150,7 @@
 
   const c = document.getElementById('fx'), x = c.getContext('2d');
   const rs = () => { c.width = innerWidth; c.height = innerHeight; }; addEventListener('resize', rs); rs();
-
-const fl = Array.from({length:75}, () => ({ x:Math.random()*c.width, y:Math.random()*c.height, s:Math.random()*4+3, v:Math.random()+0.5 }));
+  const fl = Array.from({length:75}, () => ({ x:Math.random()*c.width, y:Math.random()*c.height, s:Math.random()*4+3, v:Math.random()+0.5 }));
   setInterval(() => {
     x.clearRect(0,0,c.width,c.height);
     if (sn) {
@@ -159,6 +165,16 @@ const fl = Array.from({length:75}, () => ({ x:Math.random()*c.width, y:Math.rand
     }
     if (gl) for (let i=0; i<7; i++) x.clearRect(Math.random()*c.width, Math.random()*c.height, Math.random()*150+40, Math.random()*14+4);
   }, 45);
+
+  function toggleMenu() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('open');
+  }
+
+  function showSoon() {
+    toggleMenu();
+    alert('Ошибка 6767: Функция появится позже');
+  }
 
   const api = (p, m='GET', b) => fetch(EP + '/tablesdb/' + DB + '/tables/' + p, { method:m, headers:H, body:b?JSON.stringify(b):undefined }).then(r => r.json());
 
@@ -202,15 +218,16 @@ const fl = Array.from({length:75}, () => ({ x:Math.random()*c.width, y:Math.rand
   function tab(t) {
     new Array('contacts','chat','settings').forEach(k => {
       const v = document.getElementById('v-'+k);
-      const b = document.getElementById('t-'+k);
       if (v) v.classList.toggle('act', k===t);
-      if (b) b.classList.toggle('act', k===t);
     });
     
     if (t === 'contacts') document.getElementById('ht').textContent = 'Контакты';
     if (t === 'settings') document.getElementById('ht').textContent = 'Настройки';
-    if (t === 'chat') document.getElementById('ht').textContent = 'Чат';
+
+if (t === 'chat') document.getElementById('ht').textContent = 'Чат';
     
+    document.getElementById('bg').style.display = (t === 'chat') ? 'block' : 'none';
+
     if (t==='contacts') searchUsers();
   }
 
@@ -219,6 +236,7 @@ const fl = Array.from({length:75}, () => ({ x:Math.random()*c.width, y:Math.rand
     document.getElementById('bg').style.display = 'block';
     document.getElementById('v-chat').classList.add('act');
     document.getElementById('v-contacts').classList.remove('act');
+    document.getElementById('v-settings').classList.remove('act');
     load();
   }
 
@@ -235,7 +253,7 @@ const fl = Array.from({length:75}, () => ({ x:Math.random()*c.width, y:Math.rand
     }
   }
 
-function openProfile(name) {
+  function openProfile(name) {
     if (name === me.nk) {
       alert(`Мой профиль:\nНик: ${me.nk}`);
     } else {
