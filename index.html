@@ -99,15 +99,16 @@
       <div id="ul" class="list"></div>
       <div class="fab" onclick="openCreateMenu()">+</div>
     </div>
-
+    
     <!-- ЧАТ -->
-    <div id="v-chat" class="view">
-      <div id="cl" class="list"></div>
-      <div style="padding:10px; background:var(--card); border-top:1px solid var(--brd); display:flex; gap:8px; padding-bottom: env(safe-area-inset-bottom);">
-        <input id="mi" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')send()" style="margin:0;">
-        <button class="btn" style="width:auto; padding:0 20px;" onclick="send()">></button>
-      </div>
-    </div>
+<div id="v-chat" class="view">
+  <div id="cl" class="list" style="padding-bottom: 80px;"></div>
+  <!-- Панель ввода зафиксирована внизу -->
+  <div style="position: fixed; bottom: 0; left: 0; width: 100%; padding: 10px; background: var(--card); border-top: 1px solid var(--brd); display: flex; gap: 8px; z-index: 50; padding-bottom: env(safe-area-inset-bottom);">
+    <input id="mi" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')send()" style="margin:0;">
+    <button class="btn" style="width:auto; padding:0 20px;" onclick="send()">></button>
+  </div>
+</div>
 
     <!-- НАСТРОЙКИ -->
     <div id="v-settings" class="view">
