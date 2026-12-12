@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ArmieTalk</title>
 <style>
-  :root { --bg:#080a0d; --card:rgba(18,22,28,.9); --fg:#fff; --brd:#2a3441; --mut:#8b9bb0; --ice:#bae6fd; }
-  body.light { --bg:#eef4f8; --card:rgba(255,255,255,.9); --fg:#0a0a0a; --brd:#cbd5e1; --mut:#555; --ice:#0284c7; }
+  :root { --bg:#080a0d; --card:rgba(18,22,28,.9); --fg:#fff; --brd:#2a3441; --mut:#8b9bb0; --ice:#bae6fd; --teal:#008080; }
+  body.light { --bg:#eef4f8; --card:rgba(255,255,255,.9); --fg:#0a0a0a; --brd:#cbd5e1; --mut:#555; --ice:#0284c7; --teal:#006666; }
   * { box-sizing:border-box; margin:0; padding:0; font-family:sans-serif; }
   
   body { background:var(--bg); color:var(--fg); height:100vh; display:flex; flex-direction:column; overflow:hidden; }
@@ -21,7 +21,6 @@
   header { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:var(--card); border-bottom:1px solid var(--brd); z-index:2; }
   .menu-btn { font-size:28px; padding: 0 15px 0 5px; cursor: pointer; color: var(--fg); font-weight: bold; }
 
-  /* Боковое меню */
   #sidebar { position: fixed; top: 0; left: -280px; width: 280px; height: 100vh; background: var(--card); border-right: 1px solid var(--brd); z-index: 200; transition: left 0.3s ease; padding: 20px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto;}
   #sidebar.open { left: 0; }
   #sidebar button { text-align: left; font-size: 18px; padding: 15px 10px; border-bottom: 1px solid var(--brd); color: var(--fg); font-weight: bold;}
@@ -45,26 +44,36 @@
   .setting-item { padding:14px; border-bottom:1px solid var(--brd); display:flex; justify-content:space-between; align-items:center; cursor:pointer;}
 
   .fab { position: fixed; bottom: 20px; right: 20px; width: 60px; height: 60px; background-color: var(--fg); color: var(--bg); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 32px; box-shadow: 0 4px 10px rgba(0,0,0,0.5); z-index: 100; }
+
+  /* АНИМАЦИЯ ДЛЯ ПОЛЯ ВВОДА */
+  @keyframes blinkBorder {
+    0% { border-color: var(--brd); box-shadow: 0 0 0 rgba(0, 128, 128, 0); }
+    50% { border-color: var(--teal); box-shadow: 0 0 10px var(--teal); }
+    100% { border-color: var(--brd); box-shadow: 0 0 0 rgba(0, 128, 128, 0); }
+  }
+
+  #mi {
+    animation: blinkBorder 1.5s infinite;
+    border: 2px solid var(--brd);
+  }
 </style>
 </head>
 <body>
   <canvas id="fx"></canvas>
-  
-  <div id="login">
+
+<div id="login">
     <h1 style="font-size:32px;font-weight:900;">ArmieTalk</h1>
     <div id="err" style="font-size:12px;color:#ef4444;min-height:16px;"></div>
     <input id="nk" placeholder="Никнейм">
     <input id="pw" type="password" placeholder="Пароль" style="margin-top:10px;">
     <button class="btn" style="margin-top:10px;" onclick="go()">Войти</button>
-
-<button class="out" style="margin-top:10px;" onclick="document.body.classList.toggle('light')">Сменить тему</button>
+    <button class="out" style="margin-top:10px;" onclick="document.body.classList.toggle('light')">Сменить тему</button>
   </div>
 
   <div id="app" style="display:none;height:100vh;flex-direction:column;z-index:1;">
     
     <div id="overlay" onclick="toggleMenu()"></div>
     
-    <!-- БОКОВОЕ МЕНЮ -->
     <div id="sidebar">
       <div style="font-size:24px; font-weight:900; margin-bottom: 20px;">ArmieTalk</div>
       <button onclick="tab('contacts'); toggleMenu()">Контакты</button>
@@ -84,7 +93,6 @@
       <button class="out" id="bg" style="display:none;" onclick="tab('contacts')">Назад</button>
     </header>
     
-    <!-- КОНТАКТЫ -->
     <div id="v-contacts" class="view act">
       <div style="padding: 10px; border-bottom:1px solid var(--brd);">
         <input id="search-input" placeholder="Поиск по нику..." oninput="searchUsers()">
@@ -93,7 +101,7 @@
       <div class="fab" onclick="openCreateMenu()">+</div>
     </div>
 
-    <!-- ЧАТ (ПАНЕЛЬ ВВОДА ПРИБИТА К НИЗУ) -->
+    <!-- ЧАТ (ПОЛЕ ВВОДА С АНИМАЦИЕЙ) -->
     <div id="v-chat" class="view">
       <div id="cl" class="list" style="padding-bottom: 80px;"></div>
       <div style="position: absolute; bottom: 0; left: 0; width: 100%; padding: 10px; background: var(--card); border-top: 1px solid var(--brd); display: flex; gap: 8px; z-index: 50; padding-bottom: env(safe-area-inset-bottom);">
@@ -102,7 +110,6 @@
       </div>
     </div>
 
-    <!-- НАСТРОЙКИ -->
     <div id="v-settings" class="view">
       <div class="list" style="padding:0;">
         <div class="setting-item" onclick="openProfile(me.nk)">
@@ -128,13 +135,13 @@
 
 <script>
   const EP = 'https://fra.cloud.appwrite.io/v1';
-  const PID = '6ae58a2400294d0bad1f'; 
+
+const PID = '6ae58a2400294d0bad1f'; 
   const DB = '6ae594b800189d971664';
   const H = { 'X-Appwrite-Project': PID, 'Content-Type': 'application/json' };
 
   let me = { nk:'', tr:'Цирковая тайна', url:'https://soundhelix.com' };
-
-let chat = 'global', pros = new Set(), achs = new Set(), play = false, gl = true, sn = true, len = 0;
+  let chat = 'global', pros = new Set(), achs = new Set(), play = false, gl = true, sn = true, len = 0;
   pros.add('Арми');
 
   const c = document.getElementById('fx'), x = c.getContext('2d');
@@ -217,13 +224,14 @@ let chat = 'global', pros = new Set(), achs = new Set(), play = false, gl = true
   function openChat(id, title) {
     chat = id; len = 0; document.getElementById('ht').textContent = title;
     document.getElementById('bg').style.display = 'block';
-    document.getElementById('v-chat').classList.add('act');
+
+document.getElementById('v-chat').classList.add('act');
     document.getElementById('v-contacts').classList.remove('act');
     document.getElementById('v-settings').classList.remove('act');
     load();
   }
 
-function openCreateMenu() {
+  function openCreateMenu() {
     const action = prompt("Что создать?\n1 - Группа\n2 - Канал\n3 - История\n\nВведите цифру:");
     if (action === '1') { const name = prompt("Название группы:"); if (name) openChat('group_' + Date.now(), name); }
     else if (action === '2') { const name = prompt("Название канала:"); if (name) openChat('channel_' + Date.now(), name); }
