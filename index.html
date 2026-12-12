@@ -64,6 +64,7 @@
     
     <div id="overlay" onclick="toggleMenu()"></div>
     
+    <!-- БОКОВОЕ МЕНЮ -->
     <div id="sidebar">
       <div style="font-size:24px; font-weight:900; margin-bottom: 20px;">ArmieTalk</div>
       <button onclick="tab('contacts'); toggleMenu()">Контакты</button>
@@ -92,10 +93,10 @@
       <div class="fab" onclick="openCreateMenu()">+</div>
     </div>
 
-    <!-- ЧАТ (ПАНЕЛЬ ВВОДА ВНИЗУ) -->
+    <!-- ЧАТ (ПАНЕЛЬ ВВОДА ПРИБИТА К НИЗУ) -->
     <div id="v-chat" class="view">
       <div id="cl" class="list" style="padding-bottom: 80px;"></div>
-      <div style="position: absolute; bottom: 0; left: 0; width: 100%; padding: 10px; background: var(--card); border-top: 1px solid var(--brd); display: flex; gap: 8px;">
+      <div style="position: absolute; bottom: 0; left: 0; width: 100%; padding: 10px; background: var(--card); border-top: 1px solid var(--brd); display: flex; gap: 8px; z-index: 50; padding-bottom: env(safe-area-inset-bottom);">
         <input id="mi" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')send()" style="margin:0;">
         <button class="btn" style="width:auto; padding:0 20px;" onclick="send()">></button>
       </div>
@@ -132,10 +133,11 @@
   const H = { 'X-Appwrite-Project': PID, 'Content-Type': 'application/json' };
 
   let me = { nk:'', tr:'Цирковая тайна', url:'https://soundhelix.com' };
-  let chat = 'global', pros = new Set(), achs = new Set(), play = false, gl = true, sn = true, len = 0;
-  pros.add('Armie')
 
-const c = document.getElementById('fx'), x = c.getContext('2d');
+let chat = 'global', pros = new Set(), achs = new Set(), play = false, gl = true, sn = true, len = 0;
+  pros.add('Арми');
+
+  const c = document.getElementById('fx'), x = c.getContext('2d');
   const rs = () => { c.width = innerWidth; c.height = innerHeight; }; addEventListener('resize', rs); rs();
   const fl = Array.from({length:75}, () => ({ x:Math.random()*c.width, y:Math.random()*c.height, s:Math.random()*4+3, v:Math.random()+0.5 }));
   setInterval(() => {
@@ -221,10 +223,9 @@ const c = document.getElementById('fx'), x = c.getContext('2d');
     load();
   }
 
-  function openCreateMenu() {
+function openCreateMenu() {
     const action = prompt("Что создать?\n1 - Группа\n2 - Канал\n3 - История\n\nВведите цифру:");
-
-if (action === '1') { const name = prompt("Название группы:"); if (name) openChat('group_' + Date.now(), name); }
+    if (action === '1') { const name = prompt("Название группы:"); if (name) openChat('group_' + Date.now(), name); }
     else if (action === '2') { const name = prompt("Название канала:"); if (name) openChat('channel_' + Date.now(), name); }
     else if (action === '3') { alert('Функция историй появится в следующем обновлении!'); }
   }
