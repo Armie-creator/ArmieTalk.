@@ -101,15 +101,17 @@
       <div class="fab" onclick="openCreateMenu()">+</div>
     </div>
 
-    <!-- ЧАТ (ПОЛЕ ВВОДА С АНИМАЦИЕЙ) -->
-    <div id="v-chat" class="view">
-      <div id="cl" class="list" style="padding-bottom: 80px;"></div>
-      <div style="position: absolute; bottom: 0; left: 0; width: 100%; padding: 10px; background: var(--card); border-top: 1px solid var(--brd); display: flex; gap: 8px; z-index: 50; padding-bottom: env(safe-area-inset-bottom);">
-        <input id="mi" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')send()" style="margin:0;">
-        <button class="btn" style="width:auto; padding:0 20px;" onclick="send()">></button>
-      </div>
-    </div>
-
+   <!-- ЧАТ -->
+<div id="v-chat" class="view">
+  <div id="cl" class="list" style="padding-bottom: 80px;"></div>
+  
+  <!-- ПАНЕЛЬ ВВОДА (ВОТ ОНА) -->
+  <div style="position: absolute; bottom: 0; left: 0; width: 100%; padding: 10px; background: var(--card); border-top: 1px solid var(--brd); display: flex; gap: 8px; z-index: 999; padding-bottom: env(safe-area-inset-bottom);">
+    <input id="mi" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')send()" style="margin:0; flex: 1;">
+    <button class="btn" style="width:auto; padding: 0 20px;" onclick="send()">></button>
+  </div>
+</div>
+    
     <div id="v-settings" class="view">
       <div class="list" style="padding:0;">
         <div class="setting-item" onclick="openProfile(me.nk)">
