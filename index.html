@@ -7,15 +7,8 @@
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
   html, body { height:100%; overflow:hidden; }
-  body {
-    --bg:#0a0a0a; --surface:#141414; --border:#2a2a2a; --text:#ffffff; --text-dim:#888;
-    --bubble:#ffffff; --bubble-text:#000000; --accent:#00bcd4;
-    background:var(--bg); color:var(--text); transition:background .3s, color .3s;
-  }
-  body.light {
-    --bg:#f5f5f5; --surface:#ffffff; --border:#dcdcdc; --text:#000000; --text-dim:#666;
-    --bubble:#000000; --bubble-text:#ffffff; --accent:#0097a7;
-  }
+  body { --bg:#0a0a0a; --surface:#141414; --border:#2a2a2a; --text:#ffffff; --text-dim:#888; --bubble:#ffffff; --bubble-text:#000000; --accent:#00bcd4; background:var(--bg); color:var(--text); transition:background .3s, color .3s; }
+  body.light { --bg:#f5f5f5; --surface:#ffffff; --border:#dcdcdc; --text:#000000; --text-dim:#666; --bubble:#000000; --bubble-text:#ffffff; --accent:#0097a7; }
   .app { display:flex; flex-direction:column; height:100%; position:relative; overflow:hidden; }
 
   /* AUTH */
@@ -51,8 +44,7 @@
   .msg-row { display:flex; }
   .msg-row.out { justify-content:flex-end; }
   .msg-bubble { max-width:78%; padding:10px 14px; border-radius:18px; background:var(--bubble); color:var(--bubble-text); font-size:14px; line-height:1.35; position:relative; animation:msgIn .28s cubic-bezier(.34,1.56,.64,1) both; }
-
-@keyframes msgIn { 0% { opacity:0; transform:translateY(20px) scale(.95); } 70% { opacity:1; transform:translateY(-4px) scale(1.01); } 100% { opacity:1; transform:translateY(0) scale(1); } }
+ @keyframes msgIn { 0% { opacity:0; transform:translateY(20px) scale(.95); } 70% { opacity:1; transform:translateY(-4px) scale(1.01); } 100% { opacity:1; transform:translateY(0) scale(1); } }
   .msg-time { font-size:10px; opacity:.6; margin-left:8px; white-space:nowrap; }
   .msg-input-row { display:flex; gap:8px; padding:10px; background:var(--surface); border-top:1px solid var(--border); }
   .msg-input { flex:1; padding:11px 16px; border-radius:22px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:14px; outline:none; }
@@ -102,8 +94,7 @@
   <div id="authScreen">
     <div class="auth-logo">ARMIETALK</div>
     <div class="auth-sub" id="authSub">Выберите язык</div>
-
-<div id="langStep" style="display:flex; flex-direction:column; gap:12px; align-items:center;">
+    <div id="langStep" style="display:flex; flex-direction:column; gap:12px; align-items:center;">
       <div class="lang-row">
         <button class="lang-btn" data-lang="ru">Русский</button>
         <button class="lang-btn" data-lang="en">English</button>
@@ -195,8 +186,7 @@
     <div class="menu-item" data-page="pageGlitches">Глюки</div>
   </div>
   <div class="overlay" id="overlay"></div>
-
-<!-- CREATOR PANEL -->
+  <!-- CREATOR PANEL -->
   <div class="creator-panel" id="creatorPanel">
     <div class="creator-box">
       <h3>Панель креатора</h3>
@@ -210,6 +200,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+<script>
 // ===== CONFIG =====
 const ENDPOINT = 'https://fra.cloud.appwrite.io/v1';
 const PROJECT_ID = '6ae58a2400294d0bad1f';
@@ -250,21 +241,20 @@ function t(key){ return (I18N[currentLang] && I18N[currentLang][key]) || key; }
 
 function applyLang(){
   const el = (id) => document.getElementById(id);
-  el('authSub').textContent = t('chooseLang');
-  el('loginName').placeholder = t('name');
-  el('loginPass').placeholder = t('password');
-  el('loginBtn').textContent = t('login');
-  el('toRegister').textContent = t('register');
-  el('regName').placeholder = t('name');
-  el('regPass').placeholder = t('password');
-  el('registerBtn').textContent = t('registerBtn');
-  el('toLogin').textContent = t('toLogin');
-  el('searchInput').placeholder = t('search');
-  el('msgInput').placeholder = t('msgPlaceholder');
-  el('themeLabel').textContent = document.body.classList.contains('light') ? t('light') : t('dark');
-  el('versionLabel').textContent = 'ArmieTalk 0.1';
-
-el('langContinue').textContent = t('continue');
+  if(el('authSub')) el('authSub').textContent = t('chooseLang');
+  if(el('loginName')) el('loginName').placeholder = t('name');
+  if(el('loginPass')) el('loginPass').placeholder = t('password');
+  if(el('loginBtn')) el('loginBtn').textContent = t('login');
+  if(el('toRegister')) el('toRegister').textContent = t('register');
+  if(el('regName')) el('regName').placeholder = t('name');
+  if(el('regPass')) el('regPass').placeholder = t('password');
+  if(el('registerBtn')) el('registerBtn').textContent = t('registerBtn');
+  if(el('toLogin')) el('toLogin').textContent = t('toLogin');
+  if(el('searchInput')) el('searchInput').placeholder = t('search');
+ if(el('msgInput')) el('msgInput').placeholder = t('msgPlaceholder');
+  if(el('themeLabel')) el('themeLabel').textContent = document.body.classList.contains('light') ? t('light') : t('dark');
+  if(el('versionLabel')) el('versionLabel').textContent = 'ArmieTalk 0.1';
+  if(el('langContinue')) el('langContinue').textContent = t('continue');
   document.querySelectorAll('.menu-item').forEach(el2 => {
     const p = el2.dataset.page;
     if(p==='pageChats') el2.textContent = t('chats');
@@ -273,45 +263,47 @@ el('langContinue').textContent = t('continue');
     if(p==='pageSubscription') el2.textContent = t('subscription');
     if(p==='pageGlitches') el2.textContent = t('glitches');
   });
-  document.querySelector('#pageContacts .page-title').textContent = t('contacts');
-  document.querySelector('#pageSettings .page-title').textContent = t('settings');
-  document.querySelector('#pageSubscription .page-title').textContent = t('subscription');
-  document.querySelector('#pageGlitches .page-title').textContent = t('glitches');
+  const pc = document.querySelector('#pageContacts .page-title'); if(pc) pc.textContent = t('contacts');
+  const ps = document.querySelector('#pageSettings .page-title'); if(ps) ps.textContent = t('settings');
+  const psub = document.querySelector('#pageSubscription .page-title'); if(psub) psub.textContent = t('subscription');
+  const pg = document.querySelector('#pageGlitches .page-title'); if(pg) pg.textContent = t('glitches');
   document.querySelectorAll('.error-code').forEach(e => e.textContent = t('error230'));
   document.querySelectorAll('.error-sub').forEach(e => e.textContent = t('later'));
 }
 
 // ===== AUTH UI =====
 document.querySelectorAll('.lang-btn').forEach(btn => {
-  btn.onclick = () => {
+  btn.addEventListener('click', () => {
     document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     currentLang = btn.dataset.lang;
+    const lc = document.getElementById('langContinue');
+    if (lc) lc.style.display = 'block';
     applyLang();
-    document.getElementById('langContinue').style.display = 'block';
-  };
+  });
 });
 
-document.getElementById('langContinue').onclick = () => {
-  if(!currentLang) return;
+document.getElementById('langContinue').addEventListener('click', () => {
   document.getElementById('langStep').style.display = 'none';
   document.getElementById('loginStep').style.display = 'flex';
   document.getElementById('authSub').textContent = 'ArmieTalk';
-};
+});
 
-document.getElementById('toRegister').onclick = () => {
+document.getElementById('toRegister').addEventListener('click', () => {
   document.getElementById('loginStep').style.display = 'none';
   document.getElementById('registerStep').style.display = 'flex';
-};
-document.getElementById('toLogin').onclick = () => {
+});
+document.getElementById('toLogin').addEventListener('click', () => {
   document.getElementById('registerStep').style.display = 'none';
   document.getElementById('loginStep').style.display = 'flex';
-};
+});
 
-document.getElementById('registerBtn').onclick = async () => {
+// ===== AUTH ACTIONS =====
+document.getElementById('registerBtn').addEventListener('click', async () => {
   const name = document.getElementById('regName').value.trim();
   const pass = document.getElementById('regPass').value;
   if(!name || !pass) return;
+  if(!window.Appwrite || !account){ showToast('Appwrite не загрузился'); return; }
   try {
     await account.create(ID.unique(), name + '@armietalk.local', pass, name);
     await databases.createDocument(DATABASE_ID, USERS_ID, ID.unique(), { name, username: name, isCreator: false });
@@ -319,18 +311,19 @@ document.getElementById('registerBtn').onclick = async () => {
     currentUser = await account.get();
     startApp();
   } catch(e){ showToast(e.message); }
-};
+});
 
-document.getElementById('loginBtn').onclick = async () => {
+document.getElementById('loginBtn').addEventListener('click', async () => {
   const name = document.getElementById('loginName').value.trim();
   const pass = document.getElementById('loginPass').value;
   if(!name || !pass) return;
+  if(!window.Appwrite || !account){ showToast('Appwrite не загрузился'); return; }
   try {
     await account.createEmailPasswordSession(name + '@armietalk.local', pass);
     currentUser = await account.get();
     startApp();
   } catch(e){ showToast(t('wrongPass') + ': ' + e.message); }
-};
+});
 
 // ===== APP =====
 async function startApp(){
@@ -342,35 +335,35 @@ async function startApp(){
 // ===== SIDE MENU =====
 const sideMenu = document.getElementById('sideMenu');
 const overlay = document.getElementById('overlay');
-document.getElementById('burger').onclick = () => { sideMenu.classList.add('open'); overlay.classList.add('open'); };
-overlay.onclick = () => { sideMenu.classList.remove('open'); overlay.classList.remove('open'); };
+ document.getElementById('burger').addEventListener('click', () => { sideMenu.classList.add('open'); overlay.classList.add('open'); });
+overlay.addEventListener('click', () => { sideMenu.classList.remove('open'); overlay.classList.remove('open'); });
 document.querySelectorAll('.menu-item').forEach(item => {
-  item.onclick = () => {
+  item.addEventListener('click', () => {
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.getElementById(item.dataset.page).classList.add('active');
     sideMenu.classList.remove('open'); overlay.classList.remove('open');
     document.getElementById('chatView').style.display = 'none';
     document.getElementById('content').style.display = 'block';
-  };
+  });
 });
 
 // ===== FAB =====
 const fabMenu = document.getElementById('fabMenu');
-
-document.getElementById('fab').onclick = () => fabMenu.classList.toggle('open');
+document.getElementById('fab').addEventListener('click', () => fabMenu.classList.toggle('open'));
 fabMenu.querySelectorAll('button').forEach(b => {
-  b.onclick = () => {
+  b.addEventListener('click', () => {
     fabMenu.classList.remove('open');
     if(b.dataset.type === 'contact') showToast('Добавление контакта (будет позже)');
     if(b.dataset.type === 'channel') showToast('Канал (будет позже)');
     if(b.dataset.type === 'group') showToast('Группа (будет позже)');
-  };
+  });
 });
 
 // ===== CHATS =====
 async function loadChats(){
   const list = document.getElementById('chatsList');
   list.innerHTML = '';
+  if(!window.Appwrite || !databases) return;
   try {
     const res = await databases.listDocuments(DATABASE_ID, CHATS_ID, [Query.limit(50)]);
     res.documents.forEach(chat => {
@@ -379,7 +372,7 @@ async function loadChats(){
       div.innerHTML = `<div class="chat-avatar">${(chat.title||'?')[0].toUpperCase()}</div>
         <div><div class="chat-name">${chat.title||'Без названия'}</div>
         <div class="chat-preview">${chat.type||'group'}</div></div>`;
-      div.onclick = () => openChat(chat.$id);
+      div.addEventListener('click', () => openChat(chat.$id));
       list.appendChild(div);
     });
   } catch(e){ console.log('loadChats error', e); }
@@ -424,7 +417,7 @@ function renderMessage(msg){
   box.scrollTop = box.scrollHeight;
 }
 
-document.getElementById('msgSend').onclick = async () => {
+document.getElementById('msgSend').addEventListener('click', async () => {
   const input = document.getElementById('msgInput');
   const text = input.value.trim();
   if(!text || !currentChatId) return;
@@ -435,13 +428,14 @@ document.getElementById('msgSend').onclick = async () => {
     });
     renderMessage(doc);
   } catch(e){ showToast(e.message); }
-};
+});
 
 // ===== CONTACTS =====
 async function loadContacts(){
-  const list = document.getElementById('contactsList');
+ const list = document.getElementById('contactsList');
   if(!list) return;
   list.innerHTML = '';
+  if(!window.Appwrite || !databases) return;
   try {
     const res = await databases.listDocuments(DATABASE_ID, CONTACTS_ID, [Query.equal('userId', currentUser.$id)]);
     res.documents.forEach(c => {
@@ -455,17 +449,16 @@ async function loadContacts(){
 }
 
 // ===== THEME =====
-document.getElementById('themeToggle').onclick = () => {
+document.getElementById('themeToggle').addEventListener('click', () => {
   document.body.classList.toggle('light');
   applyLang();
-};
+});
 
 // ===== SECRET CREATOR PANEL + RAINBOW =====
-document.getElementById('versionItem').onclick = () => {
+document.getElementById('versionItem').addEventListener('click', () => {
   versionClicks++;
   if(versionClicks === 5){
-
-if(versionTimer) clearTimeout(versionTimer);
+    if(versionTimer) clearTimeout(versionTimer);
     versionTimer = setTimeout(() => {
       document.getElementById('creatorPanel').classList.add('open');
       versionClicks = 0;
@@ -474,8 +467,8 @@ if(versionTimer) clearTimeout(versionTimer);
   if(versionClicks === 15){
     document.getElementById('versionLabel').classList.toggle('rainbow');
   }
-};
-document.getElementById('creatorBtn').onclick = async () => {
+});
+document.getElementById('creatorBtn').addEventListener('click', async () => {
   const pass = document.getElementById('creatorPass').value;
   const nick = document.getElementById('creatorNick').value.trim();
   if(pass !== '12345'){ showToast(t('wrongPass')); return; }
@@ -487,7 +480,7 @@ document.getElementById('creatorBtn').onclick = async () => {
     showToast(t('starGiven'));
     document.getElementById('creatorPanel').classList.remove('open');
   } catch(e){ showToast(e.message); }
-};
+});
 
 // ===== TOAST =====
 function showToast(text){
